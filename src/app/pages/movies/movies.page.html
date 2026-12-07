@@ -1,12 +1,51 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title class="brand">🎬 Movie<span>Match</span></ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="logout()" aria-label="Se déconnecter">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      placeholder="Rechercher un film, un genre, une année"
+      [debounce]="250"
+      (ionInput)="onSearch($event)"
+    ></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
 
-<ion-header>
-    <ion-toolbar>
-      <ion-title>MovieMatch</ion-title>
-    </ion-toolbar>
-  </ion-header>
-  
-  <ion-content>
-    <h1>Bienvenue sur MovieMatch 🎬</h1>
-    <p>Découvre les films qui te correspondent.</p>
-  </ion-content>
-  
+<ion-content>
+  <div class="page">
+    <h2 class="section">Films populaires <small>{{ filtered().length }}</small></h2>
+
+    @if (filtered().length === 0) {
+      <p class="empty">Aucun film ne correspond à « {{ query() }} ».</p>
+    }
+
+    <div class="grid">
+      @for (m of filtered(); track m.id) {
+        <article class="movie">
+          <div class="poster" [style.background]="posterBackground(m)">
+            <span class="emoji">{{ m.emoji }}</span>
+            <span class="rating">★ {{ m.rating }}</span>
+            <button
+              type="button"
+              class="fav"
+              [class.on]="isFavorite(m.id)"
+              (click)="toggleFavorite(m.id)"
+              [attr.aria-label]="isFavorite(m.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+            >
+              <ion-icon [name]="isFavorite(m.id) ? 'heart' : 'heart-outline'"></ion-icon>
+            </button>
+          </div>
+          <div class="info">
+            <h3>{{ m.title }}</h3>
+            <p>{{ m.year }} · {{ m.genres.join(', ') }}</p>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</ion-content>
