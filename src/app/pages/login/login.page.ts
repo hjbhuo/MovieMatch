@@ -33,6 +33,6 @@ export class LoginPage {
     // TODO (étape Firebase) : remplacer par AuthService.login(email, password)
     await new Promise((r) => setTimeout(r, 500));
     this.loading.set(false);
-    await this.router.navigateByUrl('/tabs/movies', { replaceUrl: true });
+    await this.router.navigateByUrl('/movies', { replaceUrl: true });
   }
 }
