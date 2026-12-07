@@ -75,6 +75,6 @@ export class RegisterPage {
     // TODO (étape Firebase) : remplacer par AuthService.register({...})
     await new Promise((r) => setTimeout(r, 500));
     this.loading.set(false);
-    await this.router.navigateByUrl('/tabs/movies', { replaceUrl: true });
+    await this.router.navigateByUrl('/movies', { replaceUrl: true });
   }
 }
