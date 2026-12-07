@@ -1,0 +1,26 @@
+
+ion-header {
+    ion-toolbar {
+      --background: #101018;
+      --color: #ffffff;
+    }
+  }
+  
+  ion-content {
+    --background: #101018;
+    color: #ffffff;
+  }
+  
+  h1 {
+    padding: 20px;
+    font-size: 26px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  
+  p {
+    padding: 0 20px;
+    color: #aaa;
+    font-size: 16px;
+  }
+  
