@@ -1,0 +1,62 @@
+<ion-content [fullscreen]="true" class="auth">
+    <div class="auth-wrap">
+      <div class="brand">
+        <div class="logo">🎬</div>
+        <h1>Movie<span>Match</span></h1>
+        <p>Crée ton compte en 30 secondes.</p>
+      </div>
+  
+      <form class="auth-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <h2>Inscription</h2>
+  
+        <div class="avatar-box">
+          <button type="button" class="avatar-btn" (click)="takePhoto()" aria-label="Prendre une photo">
+            @if (photo(); as p) {
+              <img [src]="p" alt="Ma photo" />
+            } @else {
+              <ion-icon name="person"></ion-icon>
+            }
+            <span class="badge"><ion-icon name="camera"></ion-icon></span>
+          </button>
+          <small [class.invalid]="photoMissing()">
+            {{ photoMissing() ? 'Une photo est obligatoire' : 'Touche pour prendre une photo' }}
+          </small>
+        </div>
+  
+        <ion-input label="Prénom" labelPlacement="floating" fill="outline" autocomplete="given-name"
+          formControlName="firstName" errorText="Prénom obligatoire"></ion-input>
+  
+        <ion-input label="Nom" labelPlacement="floating" fill="outline" autocomplete="family-name"
+          formControlName="lastName" errorText="Nom obligatoire"></ion-input>
+  
+        <ion-input label="Âge" labelPlacement="floating" fill="outline" type="number" inputmode="numeric"
+          formControlName="age" errorText="Entre 1 et 120 ans"></ion-input>
+  
+        <ion-input label="Email" labelPlacement="floating" fill="outline" type="email" autocomplete="email"
+          formControlName="email" errorText="Adresse email invalide"></ion-input>
+  
+        <ion-input label="Mot de passe" labelPlacement="floating" fill="outline" type="password"
+          autocomplete="new-password" formControlName="password" errorText="6 caractères minimum">
+          <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+        </ion-input>
+  
+        <ion-input label="Confirmer le mot de passe" labelPlacement="floating" fill="outline" type="password"
+          autocomplete="new-password" formControlName="confirm" errorText="Champ obligatoire">
+          <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+        </ion-input>
+  
+        @if (form.hasError('mismatch') && form.controls.confirm.touched) {
+          <p class="form-error">Les mots de passe ne correspondent pas.</p>
+        }
+        @if (error()) {
+          <p class="form-error">{{ error() }}</p>
+        }
+  
+        <ion-button type="submit" expand="block" shape="round" [disabled]="loading()">
+          @if (loading()) { <ion-spinner name="dots"></ion-spinner> } @else { Créer mon compte }
+        </ion-button>
+      </form>
+  
+      <p class="switch">Déjà inscrit ? <a routerLink="/login">Se connecter</a></p>
+    </div>
+  </ion-content>
