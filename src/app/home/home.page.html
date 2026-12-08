@@ -1,21 +1,39 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title> Blank </ion-title>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <header class="top">
+    <div class="row">
+      <h1 class="brand">CinéMatch</h1>
+      <nav class="links">
+        <a class="link" routerLink="/playlist">Ma playlist</a>
+        <a class="link" routerLink="/matches">Correspondances</a>
+        @if (isAdmin()) { <a class="link" routerLink="/admin/users">Administration</a> }
+        <a class="link" role="button" (click)="logout()">Déconnexion</a>
+      </nav>
+    </div>
+    <ion-searchbar class="search" placeholder="Rechercher un film" (ionInput)="onSearch($event)"></ion-searchbar>
+  </header>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>
-      Start with Ionic
-      <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a>
-    </p>
-  </div>
+  @if (catalog().length && !query()) {
+    <h2 class="section">Sélection de l'équipe</h2>
+    <div class="grid">
+      @for (m of catalog(); track m.id) { <app-movie-card [movie]="m" /> }
+    </div>
+  }
+
+  <h2 class="section">
+    {{ query() ? 'Résultats pour « ' + query() + ' »' : 'Films populaires' }}
+  </h2>
+
+  @if (loading()) {
+    <div class="grid">
+      @for (n of skeletons; track n) { <div class="skeleton"></div> }
+    </div>
+  } @else if (list().length === 0) {
+    <p class="empty">Aucun film trouvé pour « {{ query() }} ». Essayez un autre titre.</p>
+  } @else {
+    <div class="grid">
+      @for (m of list(); track m.id) {
+        <app-movie-card [movie]="m" />
+      }
+    </div>
+  }
 </ion-content>

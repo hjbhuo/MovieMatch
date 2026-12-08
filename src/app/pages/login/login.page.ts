@@ -1,38 +1,35 @@
-import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonInput, IonInputPasswordToggle, IonSpinner } from '@ionic/angular';
+import { IonContent, IonInput, IonButton, IonText } from '@ionic/angular';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
-  templateUrl: './login.page.html',
-  imports: [ReactiveFormsModule, RouterLink, IonContent, IonInput, IonInputPasswordToggle, IonButton, IonSpinner],
+  standalone: true,
+  imports: [IonContent, IonInput, IonButton, IonText, FormsModule, RouterLink],
+  template: `
+  <ion-content class="ion-padding">
+    <h1 class="ion-text-center">🎬 CinéMatch</h1>
+    <ion-input label="Email" labelPlacement="floating" fill="outline"
+      type="email" [(ngModel)]="email"></ion-input>
+    <br />
+    <ion-input label="Mot de passe" labelPlacement="floating" fill="outline"
+      type="password" [(ngModel)]="pwd"></ion-input>
+    @if (error) { <ion-text color="danger"><p>{{ error }}</p></ion-text> }
+    <ion-button expand="block" (click)="login()">Connexion</ion-button>
+    <ion-button expand="block" fill="clear" routerLink="/register">Créer un compte</ion-button>
+  </ion-content>`,
 })
 export class LoginPage {
-  private fb = inject(FormBuilder);
+  private auth = inject(AuthService);
   private router = inject(Router);
+  email = ''; pwd = ''; error = '';
 
-  form = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
-  });
-
-  loading = signal(false);
-  error = signal('');
-
-  async submit(): Promise<void> {
-    // Force l'affichage des messages d'erreur sur tous les champs
-    Object.values(this.form.controls).forEach((c) => {
-      c.markAsTouched();
-      c.updateValueAndValidity();
-    });
-    if (this.form.invalid) return;
-
-    this.loading.set(true);
-    this.error.set('');
-    // TODO (étape Firebase) : remplacer par AuthService.login(email, password)
-    await new Promise((r) => setTimeout(r, 500));
-    this.loading.set(false);
-    await this.router.navigateByUrl('/movies', { replaceUrl: true });
+  async login() {
+    try {
+      await this.auth.login(this.email, this.pwd);
+      this.router.navigate(['/home']);
+    } catch (e: any) { this.error = e.message; }
   }
 }

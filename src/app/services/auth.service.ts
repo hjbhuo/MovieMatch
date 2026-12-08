@@ -1,66 +1,42 @@
-import { Injectable, signal } from '@angular/core';
-import { createUserWithEmailAndPassword, deleteUser, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { doc, getDoc, getFirestore, onSnapshot, setDoc } from 'firebase/firestore';
-
-export type Role = 'user' | 'admin';
-
-export interface Inscription {
-  firstName: string;
-  lastName: string;
-  age: number;
-  email: string;
-  password: string;
-  photo: string;
-}
+import { Injectable, inject } from '@angular/core';
+import { Auth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+         signOut, user } from '@angular/fire/auth';
+import { Firestore, doc, setDoc, getDoc } from '@angular/fire/firestore';
+import { firstValueFrom } from 'rxjs';
+import { AppUser } from '../models';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private auth = getAuth();
-  private db = getFirestore();
-  readonly role = signal<Role | null>(null);
+  private auth = inject(Auth);
+  private db = inject(Firestore);
+  user$ = user(this.auth);
 
-  constructor() {
-    let stop: (() => void) | undefined;
-    onAuthStateChanged(this.auth, user => {
-      stop?.();
-      this.role.set(null);
-      if (user) {
-        stop = onSnapshot(doc(this.db, 'users', user.uid), s => this.role.set(this.versRole(s.data())));
-      }
+  async register(email: string, pwd: string,
+                 data: Pick<AppUser, 'nom' | 'prenom' | 'age' | 'photo'>) {
+    const cred = await createUserWithEmailAndPassword(this.auth, email, pwd);
+    await setDoc(doc(this.db, 'users', cred.user.uid), {
+      ...data, role: 'user', active: true, favorites: [],
     });
   }
 
-  async register({ email, password, ...profil }: Inscription): Promise<void> {
-    const { user } = await createUserWithEmailAndPassword(this.auth, email, password);
-    try {
-      await setDoc(doc(this.db, 'users', user.uid), { ...profil, email, role: 'user', actif: true });
-    } catch (e) {
-      await deleteUser(user); // évite un compte sans profil
-      throw e;
-    }
-  }
-
-  async login(email: string, password: string): Promise<void> {
-    await signInWithEmailAndPassword(this.auth, email, password);
-    if (!(await this.roleActuel())) {
+  async login(email: string, pwd: string) {
+    const cred = await signInWithEmailAndPassword(this.auth, email, pwd);
+    const profile = await this.getProfile(cred.user.uid);
+    if (!profile?.active) {                       // utilisateur désactivé par l'admin
       await signOut(this.auth);
-      throw new Error('compte-desactive');
+      throw new Error('Compte désactivé par l’administrateur');
     }
   }
 
-  logout(): Promise<void> {
-    return signOut(this.auth);
+  async getProfile(uid: string): Promise<AppUser | null> {
+    const snap = await getDoc(doc(this.db, 'users', uid));
+    return snap.exists() ? ({ uid, ...snap.data() } as AppUser) : null;
   }
 
-  async roleActuel(): Promise<Role | null> {
-    await this.auth.authStateReady();
-    const user = this.auth.currentUser;
-    if (!user) return null;
-    return this.versRole((await getDoc(doc(this.db, 'users', user.uid))).data());
+  async currentProfile(): Promise<AppUser | null> {
+    const u = await firstValueFrom(this.user$);
+    return u ? this.getProfile(u.uid) : null;
   }
 
-  private versRole(data?: Record<string, any>): Role | null {
-    if (!data || data['actif'] === false) return null;
-    return data['role'] === 'admin' ? 'admin' : 'user';
-  }
+  logout() { return signOut(this.auth); }
 }

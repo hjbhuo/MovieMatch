@@ -34,95 +34,39 @@
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
-/* ===== Pages d'authentification (login / register) ===== */
-.auth {
-    --background:
-      radial-gradient(900px 500px at 0% -10%, #5b21b6 0%, transparent 60%),
-      radial-gradient(800px 500px at 110% 5%, #be185d 0%, transparent 55%),
-      #0f0a1f;
-    --ion-color-primary: #8b5cf6;
-    --ion-color-primary-rgb: 139, 92, 246;
-    --ion-color-primary-contrast: #ffffff;
-    --ion-color-primary-contrast-rgb: 255, 255, 255;
-    --ion-color-primary-shade: #7a51d8;
-    --ion-color-primary-tint: #976cf7;
-  }
-  
-  .auth-wrap {
-    min-height: 100%;
-    max-width: 460px;
-    margin: 0 auto;
-    padding: 28px 20px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  
-  .brand {
-    text-align: center;
-    color: #fff;
-    margin-bottom: 24px;
-  
-    .logo { font-size: 46px; line-height: 1; }
-    h1 { margin: 8px 0 4px; font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; }
-    h1 span { color: #c4b5fd; }
-    p { margin: 0; color: rgba(255, 255, 255, 0.75); font-size: 0.95rem; }
-  }
-  
-  /* Carte blanche : on force une palette claire pour que les champs restent lisibles en mode sombre */
-  .auth-card {
-    --ion-text-color: #1a1a2e;
-    --ion-background-color: #ffffff;
-    --ion-color-step-150: #d6d6e0;
-    --ion-color-step-400: #9a9ab0;
-    --ion-color-step-600: #5f5f78;
-    background: #fff;
-    color: #1a1a2e;
-    border-radius: 24px;
-    padding: 24px 20px 20px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-  
-    h2 { margin: 0 0 18px; font-size: 1.25rem; font-weight: 700; }
-    ion-input { margin-bottom: 18px; }
-    ion-button { margin-top: 8px; --padding-top: 22px; --padding-bottom: 22px; font-weight: 600; }
-  }
-  
-  .form-error { color: #dc2626; font-size: 0.85rem; margin: -8px 0 12px; }
-  
-  .switch {
-    text-align: center;
-    margin-top: 18px;
-    color: rgba(255, 255, 255, 0.8);
-    a { color: #fff; font-weight: 600; text-decoration: none; }
-  }
-  
-  /* Avatar cliquable (photo de profil) */
-  .avatar-box { text-align: center; margin-bottom: 20px; }
-  .avatar-btn {
-    position: relative;
-    width: 104px;
-    height: 104px;
-    border-radius: 50%;
-    border: 3px dashed #c4b5fd;
-    background: #f3f0ff;
-    color: #8b5cf6;
-    padding: 0;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  
-    img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-    > ion-icon { font-size: 44px; }
-    .badge {
-      position: absolute; right: -2px; bottom: -2px;
-      width: 34px; height: 34px; border-radius: 50%;
-      background: #8b5cf6; color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      border: 3px solid #fff;
-      ion-icon { font-size: 16px; }
-    }
-  }
-  .avatar-box small { display: block; margin-top: 8px; color: #5f5f78; }
-  .avatar-box small.invalid { color: #dc2626; }
+@import '@ionic/angular/css/palettes/dark.always.css';
+
+
+/* ---------- Thème CinéMatch ---------- */
+:root {
+  --cm-bg: #14161f;        // fond : salle obscure
+  --cm-surface: #1e2130;   // cartes, champs
+  --cm-line: #2c3045;      // contours
+  --cm-text: #f1ece3;
+  --cm-muted: #9a9cae;
+  --cm-gold: #e8b04a;      // lumière du projecteur
+  --cm-gold-ink: #2a1d05;
+  --cm-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+:root:root, :root.ios:root, :root.md:root {
+  --ion-font-family: 'Figtree', system-ui, sans-serif;
+  --ion-background-color: var(--cm-bg);
+  --ion-background-color-rgb: 20, 22, 31;
+  --ion-text-color: var(--cm-text);
+  --ion-text-color-rgb: 241, 236, 227;
+  --ion-toolbar-background: var(--cm-bg);
+  --ion-toolbar-color: var(--cm-text);
+  --ion-border-color: var(--cm-line);
+  --ion-item-background: var(--cm-surface);
+
+  --ion-color-primary: #e8b04a;
+  --ion-color-primary-rgb: 232, 176, 74;
+  --ion-color-primary-contrast: #2a1d05;
+  --ion-color-primary-contrast-rgb: 42, 29, 5;
+  --ion-color-primary-shade: #cc9b41;
+  --ion-color-primary-tint: #ebb85c;
+}
+
+h1, h2, h3 { font-family: var(--cm-display); }
